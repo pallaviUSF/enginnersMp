@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:project-types": "node scripts/seedProjectTypes.js"
   },
   "keywords": [],
   "author": "",

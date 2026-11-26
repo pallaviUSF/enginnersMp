@@ -1,5 +1,5 @@
 const { body, validationResult } = require('express-validator');
-const { errorResponse } = require('../utils/apiResponse');
+const { errorResponse } = require('../../utils/apiResponse');
 
 const signupRules = [
     body('role')

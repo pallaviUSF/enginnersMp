@@ -1,9 +1,11 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
-const authController = require('../controllers/authController');
-const validateSignup = require('../middleware/validateSignup');
-const requireAuth = require('../middleware/requireAuth');
-const { errorResponse } = require('../utils/apiResponse');
+const authController = require('../../controllers/user/authController');
+const adminController = require('../../controllers/admin/authController');
+const validateSignup = require('../../middleware/user/validateSignup');
+const requireAuth = require('../../middleware/user/requireAuth');
+const requireAdmin = require('../../middleware/admin/requireAdmin');
+const { errorResponse } = require('../../utils/apiResponse');
 
 const router = express.Router();
 
@@ -38,6 +40,16 @@ router.post(
     validateRequest,
     authController.login,
 );
+
+router.post(
+    '/admin/login',
+    body('email').isEmail().withMessage('email must be a valid email address'),
+    body('password').isString().notEmpty().withMessage('password is required'),
+    validateRequest,
+    adminController.login,
+);
+
+router.get('/admin/me', requireAuth, requireAdmin, authController.getProfile);
 
 router.post(
     '/social-login',

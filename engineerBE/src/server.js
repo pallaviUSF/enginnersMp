@@ -2,11 +2,21 @@ require('dotenv').config({ path: require('node:path').resolve(__dirname, '..', '
 
 const app = require('./app');
 const { connectToDatabase } = require('./config/database');
-const { validateVerificationConfig } = require('./services/userService');
+const { validateVerificationConfig } = require('./services/user/userService');
 const emailService = require('./services/emailService');
+const os = require('node:os');
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || '0.0.0.0';
+
+function getAdvertisedHost() {
+    if (host !== '0.0.0.0') return host;
+
+    const addresses = Object.values(os.networkInterfaces())
+        .flat()
+        .filter((address) => address.family === 'IPv4' && !address.internal);
+    return addresses[0]?.address || '127.0.0.1';
+}
 
 async function startServer() {
     validateVerificationConfig();
@@ -16,7 +26,7 @@ async function startServer() {
     emailService.validateSmtpConfig();
     await connectToDatabase();
     app.listen(port, host, () => {
-        console.log(`Backend server running at http://${host === '0.0.0.0' ? '192.168.1.4' : host}:${port}`);
+        console.log(`Backend server running at http://${getAdvertisedHost()}:${port}`);
     });
 }
 

@@ -1,9 +1,9 @@
 const { createHash, randomBytes, randomUUID } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const User = require('../models/userModel');
-const emailService = require('./emailService');
-const HttpError = require('../utils/httpError');
+const User = require('../../models/user/userModel');
+const emailService = require('../emailService');
+const HttpError = require('../../utils/httpError');
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
@@ -92,7 +92,7 @@ async function login(email, password) {
  * Handle Social Login (Google / Apple)
  * Token or decoded credentials payload from mobile/web app
  */
-async function socialLogin({ provider, socialId, email, fullName, role = 'user' }) {
+async function socialLogin({ provider, socialId, email, fullName }) {
     if (!['google', 'apple'].includes(provider)) {
         throw new HttpError(400, 'Invalid social provider. Must be google or apple.');
     }
@@ -129,7 +129,7 @@ async function socialLogin({ provider, socialId, email, fullName, role = 'user' 
             fullName: fullName || (cleanEmail.split('@')[0]),
             authProvider: provider,
             socialId: socialId || undefined,
-            role: role || 'user',
+            role: 'user',
             gender: 'other',
             status: 'active',
             emailVerified: true,
@@ -416,5 +416,6 @@ module.exports = {
     updateProfile,
     changePassword,
     logout,
+    hashPasswordInput,
     validateVerificationConfig,
 };

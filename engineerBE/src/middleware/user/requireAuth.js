@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/userModel');
-const HttpError = require('../utils/httpError');
+const User = require('../../models/user/userModel');
+const HttpError = require('../../utils/httpError');
 
 async function requireAuth(req, res, next) {
     const [scheme, token] = (req.get('authorization') || '').split(' ');

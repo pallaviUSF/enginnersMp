@@ -1,14 +1,15 @@
-const userService = require('../services/userService');
-const { successResponse } = require('../utils/apiResponse');
-const { formatProfile } = require('../utils/formatProfile');
+const userService = require('../../services/user/userService');
+const { sendResponse, successResponse } = require('../../utils/apiResponse');
+const { formatProfile } = require('../../utils/formatProfile');
 
 /**
- * Standard envelope:
+ * Standard Envelope produced by sendResponse:
  * {
- *   "status": true,
- *   "statusCode": 200,
+ *   "status": true/false,
+ *   "statusCode": 200/201/400/...,
  *   "message": "...",
- *   "data": { ... } // Always an Object or Array
+ *   "data": { ... },
+ *   "errors": [ ... ]
  * }
  */
 
@@ -17,16 +18,17 @@ async function signup(req, res, next) {
         const signupResult = await userService.signup(req.body);
         const profile = formatProfile(signupResult.profile);
 
-        return res.status(201).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 201,
             message: 'User registered successfully. Verification email has been sent.',
             data: {
                 profile,
                 verificationExpiresAt: signupResult.verificationExpiresAt,
             },
-            user: profile,
-            verificationExpiresAt: signupResult.verificationExpiresAt,
+            extra: {
+                user: profile,
+                verificationExpiresAt: signupResult.verificationExpiresAt,
+            },
         });
     } catch (error) {
         next(error);
@@ -37,25 +39,21 @@ async function verifyEmail(req, res, next) {
     try {
         const token = req.body?.token || req.query?.token;
         if (!token) {
-            return res.status(400).json({
+            return sendResponse(res, {
                 status: false,
                 statusCode: 400,
                 message: 'Verification token is required',
                 errors: [{ field: 'token', message: 'token is required' }],
-                data: {},
             });
         }
         const user = await userService.verifyEmail(token);
         const profile = formatProfile(user);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Email verified successfully.',
-            data: {
-                profile,
-            },
-            user: profile,
+            data: { profile },
+            extra: { user: profile },
         });
     } catch (error) {
         next(error);
@@ -65,8 +63,7 @@ async function verifyEmail(req, res, next) {
 async function resendVerificationEmail(req, res, next) {
     try {
         await userService.resendVerificationEmail(req.body.email);
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'If that account needs email verification, a verification link has been sent.',
             data: {},
@@ -81,16 +78,17 @@ async function login(req, res, next) {
         const result = await userService.login(req.body.email, req.body.password);
         const profile = formatProfile(result.profile);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Login successful.',
             data: {
                 token: result.token,
                 profile,
             },
-            token: result.token,
-            user: profile,
+            extra: {
+                token: result.token,
+                user: profile,
+            },
         });
     } catch (error) {
         next(error);
@@ -109,16 +107,17 @@ async function socialLogin(req, res, next) {
         });
         const profile = formatProfile(result.profile);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: `${provider.charAt(0).toUpperCase() + provider.slice(1)} login successful.`,
             data: {
                 token: result.token,
                 profile,
             },
-            token: result.token,
-            user: profile,
+            extra: {
+                token: result.token,
+                user: profile,
+            },
         });
     } catch (error) {
         next(error);
@@ -128,8 +127,7 @@ async function socialLogin(req, res, next) {
 async function requestPasswordReset(req, res, next) {
     try {
         await userService.requestPasswordReset(req.body.email);
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'If an account exists for that email, a password reset link has been sent.',
             data: {},
@@ -144,14 +142,11 @@ async function resetPassword(req, res, next) {
         const user = await userService.resetPassword(req.body.token, req.body.password);
         const profile = formatProfile(user);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Password has been reset. Please sign in.',
-            data: {
-                profile,
-            },
-            user: profile,
+            data: { profile },
+            extra: { user: profile },
         });
     } catch (error) {
         next(error);
@@ -163,14 +158,11 @@ async function getProfile(req, res, next) {
         const user = await userService.getProfile(req.authUser.uid);
         const profile = formatProfile(user);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Profile detail get successfully.',
-            data: {
-                profile,
-            },
-            ...profile,
+            data: { profile },
+            extra: { ...profile },
         });
     } catch (error) {
         next(error);
@@ -182,14 +174,11 @@ async function updateProfile(req, res, next) {
         const user = await userService.updateProfile(req.authUser.uid, req.body);
         const profile = formatProfile(user);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Profile updated successfully.',
-            data: {
-                profile,
-            },
-            ...profile,
+            data: { profile },
+            extra: { ...profile },
         });
     } catch (error) {
         next(error);
@@ -205,16 +194,17 @@ async function changePassword(req, res, next) {
         );
         const profile = formatProfile(result.profile);
 
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Password changed successfully.',
             data: {
                 token: result.token,
                 profile,
             },
-            token: result.token,
-            user: profile,
+            extra: {
+                token: result.token,
+                user: profile,
+            },
         });
     } catch (error) {
         next(error);
@@ -224,8 +214,7 @@ async function changePassword(req, res, next) {
 async function logout(req, res, next) {
     try {
         await userService.logout(req.authUser.uid);
-        return res.status(200).json({
-            status: true,
+        return sendResponse(res, {
             statusCode: 200,
             message: 'Signed out successfully.',
             data: {},
