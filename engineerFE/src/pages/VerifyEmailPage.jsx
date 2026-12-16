@@ -22,15 +22,19 @@ export default function VerifyEmailPage() {
         if (!response.ok) {
           throw new Error(result.message || 'This verification link is invalid or expired.')
         }
+        const verifiedUser = result.user || result.data?.profile
+        if (
+          verifiedUser?.emailVerified !== true ||
+          !(verifiedUser?.raw_status === 'active' || verifiedUser?.status === 1)
+        ) {
+          throw new Error('Email verification did not activate your account. Please contact support.')
+        }
         return result
       })
     }
 
     verificationRequest.current
-      .then(result => {
-        if (result.user?.emailVerified !== true || result.user?.status !== 'active') {
-          throw new Error('Email verification did not activate your account. Please contact support.')
-        }
+      .then(() => {
         navigate('/login', { replace: true, state: { emailVerified: true } })
       })
       .catch(verificationError => {

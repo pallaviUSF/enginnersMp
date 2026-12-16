@@ -1,0 +1,138 @@
+.vendor-related-projects {
+  margin-top: 2rem;
+  scroll-margin-top: 96px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(11, 49, 97, 0.06);
+}
+
+.vendor-related-projects > header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.vendor-related-projects h2 {
+  margin: 0;
+  color: #0b3161;
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+}
+
+.vendor-related-projects header p {
+  margin: 0.4rem 0 0;
+  color: #52657b;
+  font-size: 0.9rem;
+}
+
+.vendor-related-all-link,
+.vendor-related-view-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #0b3161;
+  font-size: 0.84rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.vendor-related-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.vendor-related-card {
+  padding: 1.1rem;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.vendor-related-card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vendor-related-card-heading > div > span {
+  color: #c11232;
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.vendor-related-card h3 {
+  margin: 0.25rem 0;
+  font-size: 1.05rem;
+}
+
+.vendor-related-card h3 a {
+  color: #0b3161;
+  text-decoration: none;
+}
+
+.vendor-related-card-heading > strong {
+  color: #0b3161;
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.vendor-related-reasons {
+  margin: 0.6rem 0;
+  color: #167447;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.vendor-related-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: #52657b;
+  font-size: 0.78rem;
+}
+
+.vendor-related-view-link {
+  margin-top: 0.8rem;
+  color: #c11232;
+}
+
+.vendor-related-empty {
+  padding: 1.5rem;
+  border-radius: 9px;
+  background: #f3f7fc;
+  text-align: center;
+}
+
+.vendor-related-empty h3 {
+  margin: 0 0 0.4rem;
+  color: #0b3161;
+}
+
+.vendor-related-empty p {
+  margin: 0 0 0.8rem;
+  color: #52657b;
+  font-size: 0.88rem;
+}
+
+.vendor-related-empty a {
+  color: #0b3161;
+  font-weight: 750;
+}
+
+@media (max-width: 640px) {
+  .vendor-related-projects > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vendor-related-card-heading {
+    flex-direction: column;
+  }
+
+  .vendor-related-card-heading > strong {
+    text-align: left;
+  }
+}

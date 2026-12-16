@@ -46,36 +46,36 @@ export default function InternsSection() {
   ]
 
   return (
-    <section className="emp-section" style={{ background: '#ffffff', borderTop: '1px solid #d9e2ec', borderBottom: '1px solid #d9e2ec' }}>
+    <section className="emp-section" style={{ background: '#ffffff', borderTop: '1px solid #0b3161', borderBottom: '1px solid #0b3161', padding: '4.5rem 0' }}>
       <div className="container-wide">
         {/* Section Header with Red Heading */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '2rem', marginBottom: '3rem' }}>
           <div>
-            <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
-              <GraduationCap size={16} color="var(--red)" />
+            <span style={{ fontSize: '0.82rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.6rem' }}>
+              <GraduationCap size={18} color="var(--red)" />
               <span>Future Engineering Talent</span>
             </span>
-            <h2 style={{ fontSize: 'clamp(2rem, 1.8rem + 1.5vw, 2.8rem)', fontWeight: 800, color: 'var(--red)', letterSpacing: '-0.02em', margin: 0 }}>
+            <h2 style={{ fontSize: 'clamp(2rem, 1.8rem + 1.5vw, 2.8rem)', fontWeight: 800, color: 'var(--red)', letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2 }}>
               Engineering Internships &amp; Graduate Trainees
             </h2>
-            <p style={{ fontSize: '1.05rem', color: 'var(--navy)', opacity: 0.85, marginTop: '0.5rem', maxWidth: '680px', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '1.05rem', color: 'var(--navy)', opacity: 0.85, marginTop: '0.75rem', maxWidth: '720px', lineHeight: 1.65 }}>
               Connect aspiring junior engineers and accredited university graduates with licensed chartered engineering firms for verified mentorship, real projects, and industry career pathways.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <Link to="/signup" className="emp-btn emp-btn-primary emp-btn-md">
+          <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
+            <Link to="/signup" className="emp-btn emp-btn-primary emp-btn-md" style={{ padding: '0.65rem 1.4rem' }}>
               <span>Apply as Intern</span>
               <ArrowRight size={15} />
             </Link>
-            <Link to="/post-project" className="emp-btn emp-btn-secondary emp-btn-md">
+            <Link to="/post-project" className="emp-btn emp-btn-secondary emp-btn-md" style={{ padding: '0.65rem 1.4rem' }}>
               <span>Hire an Intern</span>
             </Link>
           </div>
         </div>
 
         {/* Tracks Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.75rem', marginBottom: '3rem' }}>
           {tracks.map((track, i) => (
             <div
               key={i}
@@ -84,48 +84,51 @@ export default function InternsSection() {
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                border: '1px solid #d9e2ec',
+                border: '1px solid #0b3161',
                 background: '#ffffff',
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
+                padding: '1.75rem 1.6rem',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px #0b3161',
+                transition: 'all 0.2s ease'
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--red)', letterSpacing: '0.05em' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.5rem' }}>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--red)', letterSpacing: '0.05em' }}>
                     {track.discipline}
                   </span>
-                  <span className="emp-chip" style={{ fontSize: '0.7rem', padding: '1px 8px' }}>
+                  <span className="emp-chip" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
                     {track.type}
                   </span>
                 </div>
 
-                <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--navy)', lineHeight: 1.35, marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: '1.18rem', fontWeight: 700, color: 'var(--navy)', lineHeight: 1.38, marginBottom: '0.65rem' }}>
                   {track.title}
                 </h3>
 
-                <p style={{ fontSize: '0.82rem', color: 'var(--navy)', opacity: 0.8, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--navy)', opacity: 0.82, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <Briefcase size={14} color="var(--red)" />
                   <span>Mentored by <strong>{track.mentor}</strong></span>
                 </p>
 
                 {/* Tools */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1.4rem' }}>
                   {track.tools.map(tool => (
-                    <span key={tool} className="emp-chip" style={{ fontSize: '0.72rem', padding: '2px 7px' }}>
+                    <span key={tool} className="emp-chip" style={{ fontSize: '0.72rem', padding: '3px 8px' }}>
                       {tool}
                     </span>
                   ))}
                 </div>
 
                 {/* Key Details */}
-                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem', marginBottom: '1.25rem', display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ borderTop: '1px solid #ffffff', paddingTop: '0.9rem', marginBottom: '1.4rem', display: 'flex', justifyContent: 'space-between' }}>
                   <div>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--navy)', opacity: 0.7, textTransform: 'uppercase', display: 'block' }}>Stipend</span>
-                    <strong style={{ fontSize: '0.85rem', color: 'var(--navy)' }}>{track.stipend}</strong>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--navy)', opacity: 0.7, textTransform: 'uppercase', display: 'block', marginBottom: '0.15rem' }}>Stipend</span>
+                    <strong style={{ fontSize: '0.9rem', color: 'var(--navy)' }}>{track.stipend}</strong>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--navy)', opacity: 0.7, textTransform: 'uppercase', display: 'block' }}>Duration</span>
-                    <strong style={{ fontSize: '0.85rem', color: 'var(--navy)' }}>{track.duration}</strong>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--navy)', opacity: 0.7, textTransform: 'uppercase', display: 'block', marginBottom: '0.15rem' }}>Duration</span>
+                    <strong style={{ fontSize: '0.9rem', color: 'var(--navy)' }}>{track.duration}</strong>
                   </div>
                 </div>
               </div>
@@ -133,7 +136,7 @@ export default function InternsSection() {
               <Link
                 to="/signup"
                 className="emp-btn emp-btn-secondary emp-btn-md"
-                style={{ width: '100%', justifyContent: 'center' }}
+                style={{ width: '100%', justifyContent: 'center', padding: '0.65rem 1rem' }}
               >
                 <span>View Track &amp; Apply</span>
                 <ArrowRight size={14} />
@@ -147,32 +150,33 @@ export default function InternsSection() {
           style={{
             background: 'var(--navy)',
             color: '#ffffff',
-            padding: '1.75rem 2rem',
+            padding: '2rem 2.25rem',
             borderLeft: '4px solid var(--red)',
+            borderRadius: '6px',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1.5rem'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '2rem'
           }}
         >
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-            <Award size={22} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+            <Award size={24} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong style={{ fontSize: '0.92rem', display: 'block', color: '#ffffff', marginBottom: '0.2rem' }}>Verified Experience Certificate</strong>
-              <span style={{ fontSize: '0.78rem', opacity: 0.85 }}>Auditable logbook hours signed by Chartered/Professional Engineers.</span>
+              <strong style={{ fontSize: '0.95rem', display: 'block', color: '#ffffff', marginBottom: '0.25rem' }}>Verified Experience Certificate</strong>
+              <span style={{ fontSize: '0.82rem', opacity: 0.85, lineHeight: 1.5 }}>Auditable logbook hours signed by Chartered/Professional Engineers.</span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-            <FileCheck size={22} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+            <FileCheck size={24} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong style={{ fontSize: '0.92rem', display: 'block', color: '#ffffff', marginBottom: '0.2rem' }}>Real Client Projects</strong>
-              <span style={{ fontSize: '0.78rem', opacity: 0.85 }}>Direct contribution to active calculations, drawings, and simulations.</span>
+              <strong style={{ fontSize: '0.95rem', display: 'block', color: '#ffffff', marginBottom: '0.25rem' }}>Real Client Projects</strong>
+              <span style={{ fontSize: '0.82rem', opacity: 0.85, lineHeight: 1.5 }}>Direct contribution to active calculations, drawings, and simulations.</span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-            <Users size={22} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+            <Users size={24} color="var(--red)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong style={{ fontSize: '0.92rem', display: 'block', color: '#ffffff', marginBottom: '0.2rem' }}>Direct Firm Placement</strong>
-              <span style={{ fontSize: '0.78rem', opacity: 0.85 }}>High-performing trainees transition into full-time junior engineer roles.</span>
+              <strong style={{ fontSize: '0.95rem', display: 'block', color: '#ffffff', marginBottom: '0.25rem' }}>Direct Firm Placement</strong>
+              <span style={{ fontSize: '0.82rem', opacity: 0.85, lineHeight: 1.5 }}>High-performing trainees transition into full-time junior engineer roles.</span>
             </div>
           </div>
         </div>

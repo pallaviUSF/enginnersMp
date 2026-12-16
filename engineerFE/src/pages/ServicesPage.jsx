@@ -182,8 +182,8 @@ export default function ServicesPage() {
       {/* Filter Tabs & Search Bar */}
       <section className="emp-filter-bar-wrap">
         <div className="container-wide">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-            <div className="emp-filter-pills-row">
+          <div className="emp-service-filter-controls">
+            <div className="emp-service-filter-pills">
               {categories.map(c => (
                 <button
                   key={c}
@@ -222,7 +222,7 @@ export default function ServicesPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: '1px solid #d9e2ec',
+                  border: '1px solid #0b3161',
                   background: '#ffffff',
                   padding: '1.75rem',
                   borderRadius: '6px'
@@ -239,7 +239,7 @@ export default function ServicesPage() {
                         fontSize: '0.72rem',
                         fontWeight: 600,
                         color: 'var(--navy)',
-                        background: '#f1f5f9',
+                        background: '#ffffff',
                         padding: '3px 8px',
                         borderRadius: '3px'
                       }}
@@ -254,7 +254,7 @@ export default function ServicesPage() {
                     </Link>
                   </h3>
 
-                  <div style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '1rem' }}>
+                  <div style={{ fontSize: '0.8rem', color: '#0b3161', marginBottom: '1rem' }}>
                     {service.discipline} · <strong>{service.code}</strong>
                   </div>
 
@@ -263,7 +263,7 @@ export default function ServicesPage() {
                   </p>
 
                   {/* Deliverables box */}
-                  <div style={{ background: '#f8fafc', padding: '0.85rem 1rem', border: '1px solid #e2e8f0', borderRadius: '4px', marginBottom: '1.25rem' }}>
+                  <div style={{ background: '#ffffff', padding: '0.85rem 1rem', border: '1px solid #ffffff', borderRadius: '4px', marginBottom: '1.25rem' }}>
                     <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--navy)', display: 'block', marginBottom: '0.35rem' }}>
                       Auditable Deliverables
                     </span>
@@ -280,9 +280,9 @@ export default function ServicesPage() {
 
                 {/* Foot: Seller + Price Block */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid #e2e8f0', paddingTop: '1rem', marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid #ffffff', paddingTop: '1rem', marginBottom: '1rem' }}>
                     <div>
-                      <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block' }}>Verified Specialist</span>
+                      <span style={{ fontSize: '0.72rem', color: '#0b3161', display: 'block' }}>Verified Specialist</span>
                       <strong style={{ fontSize: '0.85rem', color: 'var(--navy)' }}>{service.seller}</strong>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', marginTop: '0.2rem' }}>
                         <div style={{ display: 'flex', gap: '2px', color: 'var(--red)' }}>
@@ -290,12 +290,12 @@ export default function ServicesPage() {
                             <Star key={i} size={12} fill="currentColor" />
                           ))}
                         </div>
-                        <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({service.reviews})</span>
+                        <span style={{ fontSize: '0.75rem', color: '#0b3161' }}>({service.reviews})</span>
                       </div>
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
-                      <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block' }}>Starting at</span>
+                      <span style={{ fontSize: '0.72rem', color: '#0b3161', display: 'block' }}>Starting at</span>
                       <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--navy)', lineHeight: 1 }}>{service.price}</span>
                     </div>
                   </div>

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AUTH_API_URL } from '../auth'
-import { getPasswordChecks, isPasswordValid } from '../passwordValidation'
+import { getPasswordChecks } from '../passwordValidation'
+import { validatePassword } from '../utils/validation'
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
@@ -11,23 +12,37 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [complete, setComplete] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const checks = getPasswordChecks(password)
 
+  function validate() {
+    const errors = {}
+
+    const passErr = validatePassword(password)
+    if (passErr) errors.password = passErr
+
+    if (!confirmPassword) {
+      errors.confirmPassword = 'Confirm password is required.'
+    } else if (password !== confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match.'
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    if (!isPasswordValid(password)) {
-      setError('Please fulfill all password requirements below.')
+
+    if (!validate()) {
       return
     }
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
+
     setSubmitting(true)
     try {
       const response = await fetch(`${AUTH_API_URL}/reset-password`, {
@@ -36,7 +51,17 @@ export default function ResetPasswordPage() {
         body: JSON.stringify({ token, password }),
       })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.message || 'Unable to reset your password.')
+      if (!response.ok) {
+        if (result.errors && Array.isArray(result.errors) && result.errors.length > 0) {
+          const beErrors = {}
+          result.errors.forEach(err => {
+            if (err.field) beErrors[err.field] = err.message
+          })
+          setFieldErrors(beErrors)
+          return
+        }
+        throw new Error(result.message || 'Unable to reset your password.')
+      }
       setComplete(true)
     } catch (resetError) {
       setError(resetError.message || 'Unable to reset your password.')
@@ -64,21 +89,21 @@ export default function ResetPasswordPage() {
             <Link to="/forgot-password" className="btn-primary auth-submit-btn">Request another link</Link>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <label className="auth-field">
               <span>New password</span>
               <span className="input-with-icon" style={{ position: 'relative' }}>
                 <Lock size={16} className="field-icon" />
                 <input
-                  className="form-input"
+                  className={`form-input ${fieldErrors.password ? 'input-error' : ''}`}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  minLength={8}
-                  maxLength={128}
-                  required
                   style={{ paddingRight: '2.5rem' }}
                   value={password}
-                  onChange={event => setPassword(event.target.value)}
+                  onChange={event => {
+                    setPassword(event.target.value)
+                    if (fieldErrors.password) setFieldErrors(errs => ({ ...errs, password: '' }))
+                  }}
                 />
                 <button
                   type="button"
@@ -92,7 +117,7 @@ export default function ResetPasswordPage() {
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    color: '#6b7280',
+                    color: '#0b3161',
                     display: 'flex',
                     alignItems: 'center',
                     padding: '0.25rem',
@@ -101,41 +126,30 @@ export default function ResetPasswordPage() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </span>
+              <ul className="password-requirements" aria-label="Password requirements">
+                {Object.entries(checks).map(([requirement, passed]) => (
+                  <li key={requirement} className={passed ? 'requirement-met' : 'requirement-unmet'}>
+                    <span aria-hidden="true">{passed ? '✓' : '○'}</span> {requirement}
+                  </li>
+                ))}
+              </ul>
+              {fieldErrors.password && <small className="field-error" style={{ color: 'var(--red)', fontSize: '0.78rem' }}>{fieldErrors.password}</small>}
             </label>
-
-            {/* Checklist */}
-            <div style={{
-              background: '#f9fafb',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              padding: '0.85rem 1rem',
-              fontSize: '0.82rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.35rem',
-              marginBottom: '0.5rem',
-            }}>
-              <span style={{ fontWeight: 600, color: '#374151' }}>Password Requirements:</span>
-              {Object.entries(checks).map(([label, passed]) => (
-                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: passed ? '#059669' : '#9ca3af' }}>
-                  <span>{passed ? '✓' : '○'}</span>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
 
             <label className="auth-field">
               <span>Confirm new password</span>
               <span className="input-with-icon" style={{ position: 'relative' }}>
                 <Lock size={16} className="field-icon" />
                 <input
-                  className="form-input"
+                  className={`form-input ${fieldErrors.confirmPassword ? 'input-error' : ''}`}
                   type={showConfirm ? 'text' : 'password'}
                   autoComplete="new-password"
-                  required
                   style={{ paddingRight: '2.5rem' }}
                   value={confirmPassword}
-                  onChange={event => setConfirmPassword(event.target.value)}
+                  onChange={event => {
+                    setConfirmPassword(event.target.value)
+                    if (fieldErrors.confirmPassword) setFieldErrors(errs => ({ ...errs, confirmPassword: '' }))
+                  }}
                 />
                 <button
                   type="button"
@@ -149,7 +163,7 @@ export default function ResetPasswordPage() {
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
-                    color: '#6b7280',
+                    color: '#0b3161',
                     display: 'flex',
                     alignItems: 'center',
                     padding: '0.25rem',
@@ -158,16 +172,22 @@ export default function ResetPasswordPage() {
                   {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </span>
+              {fieldErrors.confirmPassword && (
+                <small className="field-error" style={{ color: 'var(--red)', fontSize: '0.78rem' }}>
+                  {fieldErrors.confirmPassword}
+                </small>
+              )}
             </label>
 
             {error && <p className="auth-notice auth-notice-error" role="alert">{error}</p>}
 
             <button type="submit" className="btn-primary auth-submit-btn" disabled={submitting}>
-              <span>{submitting ? 'Updating…' : 'Update password'}</span>
+              <span>{submitting ? 'Resetting password…' : 'Reset password'}</span>
               {!submitting && <ArrowRight size={16} />}
             </button>
           </form>
         )}
+        <p className="auth-switch"><Link to="/login" className="register-link">Back to sign in</Link></p>
       </section>
     </div>
   )

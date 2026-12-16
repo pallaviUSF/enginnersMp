@@ -31,8 +31,8 @@ export default function WorkroomSection() {
           <div className="browser-header">
             <div className="browser-dots">
               <span className="dot dot-red" />
-              <span className="dot dot-yellow" />
-              <span className="dot dot-green" />
+              <span className="dot dot-blue" />
+              <span className="dot dot-white" />
             </div>
             <div className="browser-url-bar">
               <Lock size={12} className="url-lock" />

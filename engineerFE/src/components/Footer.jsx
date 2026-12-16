@@ -1,4 +1,4 @@
-import { Mail, ArrowRight, ShieldCheck } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export default function Footer() {
@@ -50,7 +50,7 @@ export default function Footer() {
         { label: 'Engineering software', to: '/services' },
         { label: 'Guides', to: '/how-it-works' },
         { label: 'Trust & safety', to: '/how-it-works' },
-        { label: 'Payment protection', to: '/how-it-works' },
+        { label: 'Payment protection', to: '/payment-protection' },
         { label: 'Help centre', to: '/how-it-works' },
         { label: 'Contact', to: '/offices' },
       ],
@@ -111,7 +111,7 @@ export default function Footer() {
               A marketplace built only for engineering work, from a single calculation to a multidisciplinary programme.
             </p>
 
-            <a href="mailto:hello@engineersmp.com" className="footer-email-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#ffffff', textDecoration: 'none', fontSize: '0.85rem' }}>
+            <a href="mailto:hello@engineersmp.com" className="footer-email-link">
               <Mail size={15} color="var(--red)" />
               <span>hello@engineersmp.com</span>
             </a>

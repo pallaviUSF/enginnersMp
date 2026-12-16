@@ -1,4 +1,5 @@
 const userService = require('../../services/user/userService');
+const socialIdentityService = require('../../services/user/socialIdentityService');
 const { sendResponse, successResponse } = require('../../utils/apiResponse');
 const { formatProfile } = require('../../utils/formatProfile');
 
@@ -97,14 +98,9 @@ async function login(req, res, next) {
 
 async function socialLogin(req, res, next) {
     try {
-        const { provider, socialId, email, fullName, role } = req.body;
-        const result = await userService.socialLogin({
-            provider,
-            socialId,
-            email,
-            fullName,
-            role,
-        });
+        const { provider, idToken, nonce } = req.body;
+        const identity = await socialIdentityService.verifySocialIdentity(provider, idToken, nonce);
+        const result = await userService.socialLogin(identity);
         const profile = formatProfile(result.profile);
 
         return sendResponse(res, {
@@ -185,6 +181,22 @@ async function updateProfile(req, res, next) {
     }
 }
 
+async function updateProfilePicture(req, res, next) {
+    try {
+        const user = await userService.updateProfilePicture(req.authUser.uid, req.file.buffer);
+        const profile = formatProfile(user);
+
+        return sendResponse(res, {
+            statusCode: 200,
+            message: 'Profile photo updated successfully.',
+            data: { profile },
+            extra: { ...profile },
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 async function changePassword(req, res, next) {
     try {
         const result = await userService.changePassword(
@@ -234,6 +246,7 @@ module.exports = {
     resetPassword,
     getProfile,
     updateProfile,
+    updateProfilePicture,
     changePassword,
     logout,
 };

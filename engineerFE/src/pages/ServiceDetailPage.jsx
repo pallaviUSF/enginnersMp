@@ -148,7 +148,7 @@ export default function ServiceDetailPage() {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
-                  <div style={{ border: '1px solid #d9e2ec', padding: '1.25rem' }}>
+                  <div style={{ border: '1px solid #0b3161', padding: '1.25rem' }}>
                     <h4 style={{ color: 'var(--navy)', fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <CheckCircle2 size={18} color="var(--red)" />
                       <span>What is Included</span>
@@ -163,7 +163,7 @@ export default function ServiceDetailPage() {
                     </ul>
                   </div>
 
-                  <div style={{ border: '1px solid #d9e2ec', padding: '1.25rem' }}>
+                  <div style={{ border: '1px solid #0b3161', padding: '1.25rem' }}>
                     <h4 style={{ color: 'var(--navy)', fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <HelpCircle size={18} color="var(--navy)" />
                       <span>What is Not Included</span>
@@ -187,7 +187,7 @@ export default function ServiceDetailPage() {
                 </h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
                   {service.sampleDeliverables.map((del, i) => (
-                    <div key={i} style={{ border: '1px solid #d9e2ec', padding: '1rem' }}>
+                    <div key={i} style={{ border: '1px solid #0b3161', padding: '1rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                         <FileCheck size={20} color="var(--red)" />
                         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', textTransform: 'uppercase' }}>{del.pages}</span>
@@ -211,7 +211,7 @@ export default function ServiceDetailPage() {
                       className="emp-card"
                       style={{
                         position: 'relative',
-                        border: pkg.popular ? '2px solid var(--red)' : '1px solid #d9e2ec',
+                        border: pkg.popular ? '2px solid var(--red)' : '1px solid #0b3161',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between'
@@ -277,7 +277,7 @@ export default function ServiceDetailPage() {
             {/* Right Sticky Sidebar */}
             <div className="emp-detail-sidebar">
               <div className="emp-card" style={{ position: 'sticky', top: '90px' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '1rem', borderBottom: '1px solid #d9e2ec', paddingBottom: '0.75rem' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '1rem', borderBottom: '1px solid #0b3161', paddingBottom: '0.75rem' }}>
                   Ready to inspect your project?
                 </h3>
                 <p style={{ fontSize: '0.88rem', color: 'var(--navy)', opacity: 0.85, lineHeight: 1.6, marginBottom: '1.25rem' }}>

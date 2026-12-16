@@ -1,0 +1,201 @@
+.engineer-directory {
+  min-height: 70vh;
+  padding: clamp(2rem, 5vw, 4rem) 1rem;
+  background: #f3f7fc;
+  color: #0b3161;
+}
+
+.engineer-directory-container {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.engineer-directory-header {
+  margin-bottom: 1.5rem;
+}
+
+.engineer-directory-header > span {
+  color: #c11232;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.engineer-directory-header h1 {
+  margin: 0.35rem 0;
+  color: #c11232;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.engineer-directory-header p,
+.engineer-directory-count {
+  color: #0b3161;
+}
+
+.engineer-directory-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 640px;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #bdcde0;
+  border-radius: 9px;
+  background: #fff;
+  color: #0b3161;
+}
+
+.engineer-directory-search:focus-within {
+  border-color: #c11232;
+  box-shadow: 0 0 0 3px rgba(193, 18, 50, 0.12);
+}
+
+.engineer-directory-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #0b3161;
+  background: transparent;
+  font: inherit;
+}
+
+.engineer-directory-search input::placeholder {
+  color: #0b3161;
+  opacity: 0.75;
+}
+
+.engineer-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+}
+
+.engineer-directory-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.2rem;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.engineer-directory-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.engineer-directory-card-heading img,
+.engineer-directory-avatar {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.engineer-directory-avatar {
+  background: #c11232;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.engineer-directory-card h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+}
+
+.engineer-directory-card h2 a {
+  color: #c11232;
+  text-decoration: none;
+}
+
+.engineer-directory-card h2 a:hover {
+  text-decoration: underline;
+}
+
+.engineer-directory-verified,
+.engineer-directory-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #0b3161;
+  font-size: 0.8rem;
+}
+
+.engineer-directory-headline {
+  margin: 1rem 0 0.65rem;
+  color: #0b3161;
+  font-weight: 700;
+}
+
+.engineer-directory-meta {
+  margin: 0.25rem 0;
+}
+
+.engineer-directory-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.engineer-directory-card li {
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #edf4fc;
+  color: #0b3161;
+  font-size: 0.76rem;
+}
+
+.engineer-directory-link {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  color: #0b3161;
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.engineer-directory-error,
+.engineer-directory-state {
+  padding: 1rem;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #0b3161;
+}
+
+.engineer-directory-error {
+  border-color: #c11232;
+  color: #c11232;
+}
+
+.engineer-directory-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  color: #0b3161;
+}
+
+.engineer-directory-pagination button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #0b3161;
+  border-radius: 7px;
+  background: #0b3161;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.engineer-directory-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

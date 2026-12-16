@@ -1,270 +1,474 @@
 import { useState } from 'react'
-import { ArrowRight, Eye, EyeOff, Lock, Mail, Plus, User, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { AUTH_API_URL } from '../auth'
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  Building2,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  UserRound,
+} from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { apiRequest } from '../auth'
+import { getPasswordChecks } from '../passwordValidation'
+import { validateEmail, validatePassword, validateRequired } from '../utils/validation'
+import { getAdultDateLimit, validateAdultDateOfBirth } from '../utils/dateOfBirth'
+
+const accountTypes = [
+  {
+    id: 'client',
+    title: 'Vendor / Contractor',
+    description: 'Post projects, buy scoped services, hire firms and teams.',
+    icon: UserRound,
+  },
+  {
+    id: 'engineer',
+    title: 'Engineer',
+    description: 'Build a verified profile, list services, propose on projects.',
+    icon: BriefcaseBusiness,
+  },
+  {
+    id: 'firm',
+    title: 'Company',
+    description: 'Company profile, team roster, enterprise procurement.',
+    icon: Building2,
+  },
+]
+
+const disciplineFamilies = [
+  'Built Environment, Civil & Infrastructure',
+  'Mechanical, Thermal, Manufacturing & Product',
+  'Electrical, Electronic, Power & Instrumentation',
+  'Computing, Software, Digital & AI',
+  'Chemical, Process, Biochemical & Industrial Process',
+  'Materials, Metallurgy, Nano & Surface',
+  'Aerospace, Aviation, Space, Defense & Autonomous Systems',
+  'Marine, Naval & Ocean',
+  'Energy, Nuclear, Power & Decarbonization',
+  'Environmental, Water, Climate, Ecological & Sustainability',
+  'Biomedical, Biological, Pharmaceutical & Human-Centered',
+  'Agricultural, Food, Textile & Biological Production',
+  'Mining, Geological, Earth & Resource',
+  'Industrial, Systems, Operations, Quality, Reliability & Safety',
+  'Acoustic, Optical, Photonic, Quantum & Advanced Physics',
+  'Cross-Disciplinary "Engineer of the Future" Specializations',
+]
+
+function initialAccountType(searchParams) {
+  if (searchParams.get('type') === 'firm') return 'firm'
+  if (searchParams.get('type') === 'engineer' || searchParams.get('role') === 'vendor') return 'engineer'
+  return 'client'
+}
+
+function validateName(value, label) {
+  const requiredError = validateRequired(value, label)
+  if (requiredError) return requiredError
+  if (value.trim().length > 50) return `${label} must be 50 characters or fewer.`
+  if (/\d/.test(value)) return `${label} cannot contain numbers.`
+  return ''
+}
 
 export default function SignupPage() {
-  const [form, setForm] = useState({
-    role: 'user',
-    fullName: '',
+  const [searchParams] = useSearchParams()
+  const [form, setForm] = useState(() => ({
+    accountType: initialAccountType(searchParams),
+    firstName: '',
+    lastName: '',
+    companyName: '',
     email: '',
     password: '',
+    country: '',
+    disciplineFamily: '',
     gender: '',
-  })
-  const [serviceList, setServiceList] = useState([])
-  const [skillsList, setSkillsList] = useState([])
-  const [serviceDraft, setServiceDraft] = useState('')
-  const [skillDraft, setSkillDraft] = useState('')
+    dateOfBirth: '',
+    marketingOptIn: false,
+  }))
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [verificationEmailFailed, setVerificationEmailFailed] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [canResend, setCanResend] = useState(false)
 
-  const updateField = event => {
-    const { name, value } = event.target
-    setForm(current => ({ ...current, [name]: value }))
+  const fullName = `${form.firstName} ${form.lastName}`.trim()
+  const passwordChecks = getPasswordChecks(form.password, fullName, 8)
+
+  function updateField(event) {
+    const { name, value, checked, type } = event.target
+    setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
     setFieldErrors(current => ({ ...current, [name]: '' }))
+    setError('')
+    setVerificationEmailFailed(false)
   }
 
-  const passwordChecks = getPasswordChecks(form.password, form.fullName)
+  function selectAccountType(accountType) {
+    setForm(current => ({ ...current, accountType }))
+    setFieldErrors(current => ({ ...current, accountType: '', companyName: '', disciplineFamily: '' }))
+    setError('')
+    setVerificationEmailFailed(false)
+  }
+
+  function validate() {
+    const errors = {}
+    const firstNameError = validateName(form.firstName, 'First name')
+    if (firstNameError) errors.firstName = firstNameError
+
+    const lastNameError = validateName(form.lastName, 'Last name')
+    if (lastNameError) errors.lastName = lastNameError
+
+    if (form.accountType === 'firm') {
+      const companyError = validateRequired(form.companyName, 'Company name')
+      if (companyError) errors.companyName = companyError
+      else if (form.companyName.trim().length > 100) errors.companyName = 'Company name must be 100 characters or fewer.'
+      else if (/\d/.test(form.companyName)) errors.companyName = 'Company name cannot contain numbers.'
+    }
+
+    const emailError = validateEmail(form.email)
+    if (emailError) errors.email = emailError
+
+    const passwordError = validatePassword(form.password, fullName, 8)
+    if (passwordError) errors.password = passwordError
+
+    const countryError = validateRequired(form.country, 'Country')
+    if (countryError) errors.country = countryError
+
+    if (form.accountType === 'engineer' || form.accountType === 'firm') {
+      const disciplineError = validateRequired(form.disciplineFamily, 'Primary discipline family')
+      if (disciplineError) errors.disciplineFamily = disciplineError
+    }
+
+    const genderError = validateRequired(form.gender, 'Gender')
+    if (genderError) errors.gender = genderError
+    else if (!['male', 'female', 'transgender', 'other'].includes(form.gender)) errors.gender = 'Choose a valid gender option.'
+
+    const dateOfBirthError = validateAdultDateOfBirth(form.dateOfBirth)
+    if (dateOfBirthError) errors.dateOfBirth = dateOfBirthError
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setFieldErrors({})
-    if (Object.values(passwordChecks).some(isValid => !isValid)) {
-      setFieldErrors({ password: 'Meet all password requirements before continuing.' })
-      return
-    }
-    const services = addTokens(serviceList, serviceDraft)
-    const skills = addTokens(skillsList, skillDraft)
-    setSubmitting(true)
 
+    if (!validate()) return
+
+    const role = form.accountType === 'client' ? 'contractor' : 'vendor'
+    setSubmitting(true)
     try {
-      const response = await fetch(`${AUTH_API_URL}/signup`, {
+      await apiRequest('/auth/signup', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          fullName: form.fullName.trim(),
-          email: form.email.trim(),
-          password: form.password,
-          role: form.role,
-          gender: form.gender,
-          serviceList: services,
-          skillsList: skills,
+          ...form,
+          fullName,
+          role,
+          ...(form.accountType !== 'firm' ? { companyName: '' } : {}),
+          ...(form.accountType === 'client' ? { disciplineFamily: '' } : {}),
         }),
       })
-
-      const result = await response.json()
-      if (!response.ok) {
-        setCanResend(response.status === 409 || response.status >= 500)
-        const details = result.details || []
-        if (details.length > 0) {
-          setFieldErrors(details.reduce((errors, { field, message }) => ({
-            ...errors,
-            [field]: errors[field] ? `${errors[field]} ${message}` : message,
-          }), {}))
-          return
-        }
-        throw new Error(result.message || result.error || 'Unable to create your account.')
-      }
-
       setSubmitted(true)
     } catch (signupError) {
-      setError(getErrorMessage(signupError))
+      const emailDeliveryFailed = /verification email could not be sent/i.test(signupError.message)
+      setVerificationEmailFailed(emailDeliveryFailed)
+      const serverFieldErrors = {}
+      if (Array.isArray(signupError.errors)) {
+        signupError.errors.forEach(({ field, message }) => {
+          if (field) serverFieldErrors[field] = message
+        })
+      }
+
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors(current => ({ ...current, ...serverFieldErrors }))
+      } else {
+        setError(signupError.message || 'Unable to create your account. Please try again.')
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <div className="page-wrapper auth-page-wrapper">
-      <section className="auth-card" aria-labelledby="signup-title">
-        <div className="auth-header">
-          <img src="/logo-hexagon.png" alt="engineers logo" className="login-brand-logo" />
-          <h1 id="signup-title" className="login-title">Create your engineer account</h1>
-          <p className="login-subtitle">Join the network and showcase your engineering expertise.</p>
-        </div>
+    <div className="page-wrapper auth-page-wrapper signup-page-wrapper">
+      <section className="auth-card signup-card" aria-labelledby="signup-title">
+        <header className="signup-header">
+          <span className="signup-eyebrow">Get started</span>
+          <h1 id="signup-title">Create your account</h1>
+          <p>Already have an account? <Link to="/login">Log in instead</Link>.</p>
+        </header>
 
         {submitted ? (
-          <div className="auth-result" role="status">
-            <h2>Account created</h2>
+          <div className="auth-result signup-success" role="status">
+            <h2>Check your email</h2>
             <p>
-              Your account is pending email verification. Check your inbox for a verification link
-              before signing in.
+              We sent an activation link to <strong>{form.email}</strong>. Your account will become active after you verify your email.
             </p>
             <Link to="/login" className="btn-primary auth-submit-btn">Go to sign in</Link>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <label className="auth-field">
-              <span>Account role</span>
-              <select name="role" required value={form.role} onChange={updateField} className="form-input">
-                <option value="user">User</option>
-              </select>
-            </label>
-            <label className="auth-field">
-              <span>Full name</span>
-              <span className="input-with-icon">
-                <User size={16} className="field-icon" />
-                <input name="fullName" autoComplete="name" required maxLength={120} value={form.fullName} onChange={updateField} className="form-input" placeholder="Your full name" aria-invalid={Boolean(fieldErrors.fullName)} />
-              </span>
-              {fieldErrors.fullName && <small className="field-error">{fieldErrors.fullName}</small>}
-            </label>
-
-            <label className="auth-field">
-              <span>Work email</span>
-              <span className="input-with-icon">
-                <Mail size={16} className="field-icon" />
-                <input name="email" type="email" autoComplete="email" required value={form.email} onChange={updateField} className="form-input" placeholder="name@company.com" aria-invalid={Boolean(fieldErrors.email)} />
-              </span>
-              {fieldErrors.email && <small className="field-error">{fieldErrors.email}</small>}
-            </label>
-
-            <label className="auth-field">
-              <span>Password</span>
-              <span className="input-with-icon">
-                <Lock size={16} className="field-icon" />
-                <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={128} value={form.password} onChange={updateField} className="form-input password-input" placeholder="At least 8 characters" aria-invalid={Boolean(fieldErrors.password)} />
-                <button type="button" className="password-visibility-button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(visible => !visible)}>
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+          <>
+            <div className="signup-account-types" aria-label="Choose your account type">
+              {accountTypes.map(({ id, title, description, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className={`signup-account-type${form.accountType === id ? ' is-selected' : ''}`}
+                  aria-pressed={form.accountType === id}
+                  onClick={() => selectAccountType(id)}
+                >
+                  <Icon size={21} aria-hidden="true" />
+                  <span>
+                    <strong>{title}</strong>
+                    <small>{description}</small>
+                  </span>
                 </button>
-              </span>
-              <ul className="password-requirements" aria-label="Password requirements">
-                {Object.entries(passwordChecks).map(([requirement, passed]) => (
-                  <li key={requirement} className={passed ? 'requirement-met' : 'requirement-unmet'}>
-                    <span aria-hidden="true">{passed ? '✓' : '○'}</span> {requirement}
-                  </li>
-                ))}
-              </ul>
-              {fieldErrors.password && <small className="field-error">{fieldErrors.password}</small>}
-            </label>
+              ))}
+            </div>
+            {fieldErrors.accountType && <small className="field-error" role="alert">{fieldErrors.accountType}</small>}
 
-            <label className="auth-field">
-              <span>Gender</span>
-              <select name="gender" required value={form.gender} onChange={updateField} className="form-input" aria-invalid={Boolean(fieldErrors.gender)}>
-                <option value="">Select gender</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="transgender">Transgender</option>
-              </select>
-              {fieldErrors.gender && <small className="field-error">{fieldErrors.gender}</small>}
-            </label>
+            <form className="auth-form signup-form" onSubmit={handleSubmit} noValidate>
+              <div className="signup-name-fields">
+                <label className="auth-field" htmlFor="signup-first-name">
+                  <span>First name <b aria-hidden="true">*</b></span>
+                  <input
+                    id="signup-first-name"
+                    name="firstName"
+                    type="text"
+                    autoComplete="given-name"
+                    maxLength={50}
+                    value={form.firstName}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.firstName)}
+                    aria-describedby={fieldErrors.firstName ? 'signup-first-name-error' : undefined}
+                    className={`form-input${fieldErrors.firstName ? ' input-error' : ''}`}
+                    placeholder="First name"
+                    required
+                  />
+                  {fieldErrors.firstName && <small id="signup-first-name-error" className="field-error" role="alert">{fieldErrors.firstName}</small>}
+                </label>
 
-            <label className="auth-field">
-              <span>Services <small>(type a service and press Space or Enter)</small></span>
-              <TokenInput label="Services" values={serviceList} draft={serviceDraft} setValues={setServiceList} setDraft={setServiceDraft} />
-              {fieldErrors.serviceList && <small className="field-error">{fieldErrors.serviceList}</small>}
-            </label>
+                <label className="auth-field" htmlFor="signup-last-name">
+                  <span>Last name <b aria-hidden="true">*</b></span>
+                  <input
+                    id="signup-last-name"
+                    name="lastName"
+                    type="text"
+                    autoComplete="family-name"
+                    maxLength={50}
+                    value={form.lastName}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.lastName)}
+                    aria-describedby={fieldErrors.lastName ? 'signup-last-name-error' : undefined}
+                    className={`form-input${fieldErrors.lastName ? ' input-error' : ''}`}
+                    placeholder="Last name"
+                    required
+                  />
+                  {fieldErrors.lastName && <small id="signup-last-name-error" className="field-error" role="alert">{fieldErrors.lastName}</small>}
+                </label>
+              </div>
 
-            <label className="auth-field">
-              <span>Skills <small>(type a skill and press Space or Enter)</small></span>
-              <TokenInput label="Skills" values={skillsList} draft={skillDraft} setValues={setSkillsList} setDraft={setSkillDraft} />
-              {fieldErrors.skillsList && <small className="field-error">{fieldErrors.skillsList}</small>}
-            </label>
+              {form.accountType === 'firm' && (
+                <label className="auth-field" htmlFor="signup-company-name">
+                  <span>Company name <b aria-hidden="true">*</b></span>
+                  <input
+                    id="signup-company-name"
+                    name="companyName"
+                    type="text"
+                    autoComplete="organization"
+                    maxLength={100}
+                    value={form.companyName}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.companyName)}
+                    aria-describedby={fieldErrors.companyName ? 'signup-company-name-error' : undefined}
+                    className={`form-input${fieldErrors.companyName ? ' input-error' : ''}`}
+                    placeholder="Your engineering firm"
+                    required
+                  />
+                  {fieldErrors.companyName && <small id="signup-company-name-error" className="field-error" role="alert">{fieldErrors.companyName}</small>}
+                  <small>Use your company name without numbers.</small>
+                </label>
+              )}
 
-            {error && <p className="auth-notice auth-notice-error" role="alert">{error}</p>}
-            {canResend && (
-              <Link to="/resend-verification" state={{ email: form.email }} className="register-link">
-                Need another verification email?
-              </Link>
-            )}
+              <label className="auth-field" htmlFor="signup-email">
+                <span>Work email <b aria-hidden="true">*</b></span>
+                <span className="input-with-icon">
+                  <Mail size={16} className="field-icon" aria-hidden="true" />
+                  <input
+                    id="signup-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    value={form.email}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'signup-email-error' : undefined}
+                    className={`form-input${fieldErrors.email ? ' input-error' : ''}`}
+                    placeholder="you@company.com"
+                    required
+                  />
+                </span>
+                {fieldErrors.email && <small id="signup-email-error" className="field-error" role="alert">{fieldErrors.email}</small>}
+              </label>
 
-            <button type="submit" className="btn-primary auth-submit-btn" disabled={submitting}>
-              <span>{submitting ? 'Creating account…' : 'Create account'}</span>
-              {!submitting && <ArrowRight size={16} />}
-            </button>
-          </form>
+              <label className="auth-field" htmlFor="signup-password">
+                <span>Password <b aria-hidden="true">*</b></span>
+                <span className="input-with-icon signup-password-field">
+                  <Lock size={16} className="field-icon" aria-hidden="true" />
+                  <input
+                    id="signup-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    maxLength={128}
+                    value={form.password}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby="signup-password-help"
+                    className={`form-input password-input${fieldErrors.password ? ' input-error' : ''}`}
+                    placeholder="Create a password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-visibility-button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword(visible => !visible)}
+                  >
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </span>
+                <small id="signup-password-help">Use at least 8 characters with uppercase and lowercase letters, a number, and a special character. Do not include your first or last name.</small>
+                <ul className="password-requirements" aria-label="Password requirements">
+                  {Object.entries(passwordChecks).map(([requirement, passed]) => (
+                    <li key={requirement} className={passed ? 'requirement-met' : 'requirement-unmet'}>
+                      <span aria-hidden="true">{passed ? '✓' : '○'}</span> {requirement}
+                    </li>
+                  ))}
+                </ul>
+                {fieldErrors.password && <small className="field-error" role="alert">{fieldErrors.password}</small>}
+              </label>
+
+              {(form.accountType === 'engineer' || form.accountType === 'firm') && (
+                <label className="auth-field" htmlFor="signup-discipline">
+                  <span>Primary discipline family <b aria-hidden="true">*</b></span>
+                  <select
+                    id="signup-discipline"
+                    name="disciplineFamily"
+                    value={form.disciplineFamily}
+                    onChange={updateField}
+                    aria-invalid={Boolean(fieldErrors.disciplineFamily)}
+                    className={`form-input${fieldErrors.disciplineFamily ? ' input-error' : ''}`}
+                    required
+                  >
+                    <option value="">Select a discipline family</option>
+                    {disciplineFamilies.map(discipline => <option key={discipline} value={discipline}>{discipline}</option>)}
+                  </select>
+                  {fieldErrors.disciplineFamily && <small className="field-error" role="alert">{fieldErrors.disciplineFamily}</small>}
+                  <small>You can add specialties and services to your profile after signing up.</small>
+                </label>
+              )}
+
+              <fieldset className="signup-gender-fieldset" aria-describedby={fieldErrors.gender ? 'signup-gender-error' : undefined}>
+                <legend>Gender <b aria-hidden="true">*</b></legend>
+                <div className="signup-gender-options">
+                  {[
+                    ['female', 'Female'],
+                    ['male', 'Male'],
+                    ['transgender', 'Transgender'],
+                    ['other', 'Other'],
+                  ].map(([value, label]) => (
+                    <label key={value}>
+                      <input
+                        type="radio"
+                        name="gender"
+                        value={value}
+                        checked={form.gender === value}
+                        onChange={updateField}
+                        aria-invalid={Boolean(fieldErrors.gender)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+                {fieldErrors.gender && <small id="signup-gender-error" className="field-error" role="alert">{fieldErrors.gender}</small>}
+              </fieldset>
+
+              <label className="auth-field" htmlFor="signup-date-of-birth">
+                <span>Date of birth <b aria-hidden="true">*</b></span>
+                <input
+                  id="signup-date-of-birth"
+                  name="dateOfBirth"
+                  type="date"
+                  autoComplete="bday"
+                  max={getAdultDateLimit()}
+                  value={form.dateOfBirth}
+                  onChange={updateField}
+                  aria-invalid={Boolean(fieldErrors.dateOfBirth)}
+                  aria-describedby={fieldErrors.dateOfBirth ? 'signup-date-of-birth-error' : 'signup-date-of-birth-help'}
+                  className={`form-input${fieldErrors.dateOfBirth ? ' input-error' : ''}`}
+                  required
+                />
+                <small id="signup-date-of-birth-help">You must be at least 18 years old to create an account. Your birth date is not shown on your public profile.</small>
+                {fieldErrors.dateOfBirth && <small id="signup-date-of-birth-error" className="field-error" role="alert">{fieldErrors.dateOfBirth}</small>}
+              </label>
+
+              <label className="auth-field" htmlFor="signup-country">
+                <span>Country <b aria-hidden="true">*</b></span>
+                <input
+                  id="signup-country"
+                  name="country"
+                  type="text"
+                  autoComplete="country-name"
+                  maxLength={100}
+                  value={form.country}
+                  onChange={updateField}
+                  aria-invalid={Boolean(fieldErrors.country)}
+                  className={`form-input${fieldErrors.country ? ' input-error' : ''}`}
+                  placeholder="Country"
+                  required
+                />
+                {fieldErrors.country && <small className="field-error" role="alert">{fieldErrors.country}</small>}
+              </label>
+
+              <label className="signup-marketing-opt-in">
+                <input
+                  name="marketingOptIn"
+                  type="checkbox"
+                  checked={form.marketingOptIn}
+                  onChange={updateField}
+                />
+                <span>Send me relevant project alerts and product updates</span>
+              </label>
+
+              {error && <p className="auth-notice auth-notice-error" role="alert">{error}</p>}
+              {verificationEmailFailed && (
+                <p className="auth-notice auth-notice-error">
+                  <Link to="/resend-verification" state={{ email: form.email }}>Request a new verification email</Link>
+                </p>
+              )}
+
+              <button type="submit" className="btn-primary auth-submit-btn" disabled={submitting}>
+                <span>{submitting ? 'Creating account…' : 'Create account'}</span>
+                {!submitting && <ArrowRight size={16} aria-hidden="true" />}
+              </button>
+            </form>
+
+            <p className="signup-legal">
+              By creating an account, you agree to our <Link to="/legal/terms">terms of service</Link> and{' '}
+              <Link to="/legal/privacy">privacy policy</Link>.
+              {form.accountType !== 'client' && (
+                <> Engineers should also read our <Link to="/legal/professional-disclaimer">professional disclaimer</Link>.</>
+              )}
+            </p>
+          </>
         )}
 
         <p className="auth-switch">
-          Already have an account? <Link to="/login" className="register-link text-brand-red">Sign in</Link>
+          Already have an account? <Link to="/login" className="register-link">Log in instead</Link>
         </p>
       </section>
     </div>
   )
-}
-
-function getPasswordChecks(password, fullName) {
-  const nameParts = fullName.trim().split(/\s+/).filter(Boolean)
-  const normalizedPassword = password.toLocaleLowerCase()
-  const firstName = nameParts[0]
-  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : ''
-  return {
-    'At least 8 characters': password.length >= 8 && password.length <= 128,
-    'At least 1 special character': /[^A-Za-z0-9\s]/.test(password),
-    'At least 1 lowercase letter': /[a-z]/.test(password),
-    'At least 1 capital letter': /[A-Z]/.test(password),
-    'At least 1 number': /\d/.test(password),
-    'Must not contain your first or last name': Boolean(password)
-      && ![firstName, lastName].filter(Boolean).some(name => normalizedPassword.includes(name.toLocaleLowerCase())),
-  }
-}
-
-function addTokens(values, text) {
-  const tokens = text.split(/[,\s]+/).map(value => value.trim()).filter(Boolean)
-  return tokens.reduce((result, token) => (
-    result.some(value => value.toLocaleLowerCase() === token.toLocaleLowerCase())
-      ? result
-      : [...result, token]
-  ), [...values])
-}
-
-function TokenInput({ label, values, draft, setValues, setDraft }) {
-  function commit(value = draft) {
-    setValues(current => addTokens(current, value))
-    setDraft('')
-  }
-
-  function handleKeyDown(event) {
-    if (event.key === 'Enter' || event.key === ' ' || event.key === ',') {
-      event.preventDefault()
-      commit()
-    } else if (event.key === 'Backspace' && !draft && values.length > 0) {
-      setValues(current => current.slice(0, -1))
-    }
-  }
-
-  function handleChange(event) {
-    const value = event.target.value
-    if (/[\s,]/.test(value)) {
-      const lastDelimiter = Math.max(value.lastIndexOf(' '), value.lastIndexOf(','))
-      setValues(current => addTokens(current, value.slice(0, lastDelimiter)))
-      setDraft(value.slice(lastDelimiter + 1))
-      return
-    }
-    setDraft(value)
-  }
-
-  return (
-    <div className="token-input">
-      {values.map(value => (
-        <span className="input-token" key={value}>
-          {value}
-          <button type="button" aria-label={`Remove ${value} from ${label}`} onClick={() => setValues(current => current.filter(item => item !== value))}>
-            <X size={13} />
-          </button>
-        </span>
-      ))}
-      <input
-        aria-label={label}
-        value={draft}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onBlur={() => draft.trim() && commit()}
-        placeholder={values.length ? 'Add another…' : `Add ${label.toLocaleLowerCase()}…`}
-      />
-      {draft.trim() && (
-        <button type="button" className="token-add-button" aria-label={`Add ${draft}`} onMouseDown={event => event.preventDefault()} onClick={() => commit()}>
-          <Plus size={14} />
-        </button>
-      )}
-    </div>
-  )
-}
-
-function getErrorMessage(error) {
-  return error.message || 'Unable to create your account. Please try again.'
 }

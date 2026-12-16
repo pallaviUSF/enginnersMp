@@ -2,17 +2,25 @@ import { useState } from 'react'
 import { ArrowRight, Mail } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { AUTH_API_URL } from '../auth'
+import { validateEmail } from '../utils/validation'
 
 export default function ResendVerificationPage() {
   const location = useLocation()
   const [email, setEmail] = useState(location.state?.email || '')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    const validationError = validateEmail(email)
+    if (validationError) {
+      setEmailError(validationError)
+      return
+    }
+
     setSubmitting(true)
     try {
       const response = await fetch(`${AUTH_API_URL}/resend-verification`, {
@@ -43,13 +51,25 @@ export default function ResendVerificationPage() {
             <p>If that account needs email verification, a verification link has been sent.</p>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <label className="auth-field">
               <span>Email address</span>
               <span className="input-with-icon">
                 <Mail size={16} className="field-icon" />
-                <input className="form-input" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" />
+                <input
+                  className={`form-input ${emailError ? 'input-error' : ''}`}
+                  type="text"
+                  autoComplete="email"
+                  value={email}
+                  aria-invalid={Boolean(emailError)}
+                  onChange={event => {
+                    setEmail(event.target.value)
+                    if (emailError) setEmailError('')
+                  }}
+                  placeholder="name@company.com"
+                />
               </span>
+              {emailError && <small className="field-error" role="alert">{emailError}</small>}
             </label>
             {error && <p className="auth-notice auth-notice-error" role="alert">{error}</p>}
             <button type="submit" className="btn-primary auth-submit-btn" disabled={submitting}>

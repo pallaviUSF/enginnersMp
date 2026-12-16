@@ -8,7 +8,10 @@
     "start": "node index.js",
     "dev": "node --watch index.js",
     "seed:admin": "node scripts/seedAdmin.js",
-    "seed:project-types": "node scripts/seedProjectTypes.js"
+    "seed:project-types": "node scripts/seedProjectTypes.js",
+    "seed:project-faqs": "node scripts/seedProjectFaqs.js",
+    "seed:project-templates": "node scripts/seedProjectTemplates.js",
+    "seed:defaults": "npm run seed:project-types && npm run seed:project-faqs && npm run seed:project-templates"
   },
   "keywords": [],
   "author": "",
@@ -16,11 +19,15 @@
   "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "dotenv": "^18.0.9",
     "express": "^5.1.0",
     "express-validator": "^7.2.1",
+    "google-auth-library": "^11.3.4",
+    "jose": "^6.2.19",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4",
+    "multer": "^2.5.0",
     "nodemailer": "^10.3.1",
     "nodemon": "^3.1.14"
   }

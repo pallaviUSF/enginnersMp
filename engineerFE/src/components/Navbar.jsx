@@ -1,20 +1,67 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ChevronDown, Search, Menu, X, ArrowRight } from 'lucide-react'
-import { authRequest, clearAuthToken, getAuthToken, subscribeToAuthChanges } from '../auth'
+import { ChevronDown, Search, ArrowRight, BriefcaseBusiness, UserRound, LockKeyhole, LogOut } from 'lucide-react'
+import { apiRequest, authRequest, clearAuthToken, getAuthToken, subscribeToAuthChanges } from '../auth'
 
 export default function Navbar() {
   const [authenticated, setAuthenticated] = useState(() => Boolean(getAuthToken()))
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [accountRole, setAccountRole] = useState(null)
+  const [accountType, setAccountType] = useState(null)
+  const [hasProjects, setHasProjects] = useState(false)
   const [openDropdown, setOpenDropdown] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const navigate = useNavigate()
   const navRef = useRef(null)
 
-  useEffect(() => subscribeToAuthChanges(() => {
-    setAuthenticated(Boolean(getAuthToken()))
-  }), [])
+  useEffect(() => {
+    let active = true
+    async function syncAccount() {
+      if (!getAuthToken()) {
+        setAuthenticated(false)
+        setAccountRole(null)
+        setAccountType(null)
+        setHasProjects(false)
+        return
+      }
+
+      setAuthenticated(true)
+      try {
+        const profile = await authRequest('/me')
+        if (!active) return
+        setAccountRole(profile.role || null)
+        setAccountType(profile.accountType || null)
+        if (profile.role === 'contractor') {
+          try {
+            const result = await apiRequest('/projects')
+            if (!Array.isArray(result.data?.projects)) {
+              throw new Error('The server returned an invalid project list.')
+            }
+            if (active) setHasProjects(result.data.projects.length > 0)
+          } catch (projectsError) {
+            if (active) {
+              setHasProjects(false)
+              console.error('Unable to check for account projects:', projectsError)
+            }
+          }
+        } else {
+          setHasProjects(false)
+        }
+      } catch (accountError) {
+        if (!active) return
+        setAccountRole(null)
+        setHasProjects(false)
+        console.error('Unable to load account role:', accountError)
+      }
+    }
+
+    const unsubscribe = subscribeToAuthChanges(syncAccount)
+    syncAccount()
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -23,8 +70,17 @@ export default function Navbar() {
         setOpenDropdown(null)
       }
     }
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setOpenDropdown(null)
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [])
 
   async function handleLogout() {
@@ -34,6 +90,7 @@ export default function Navbar() {
       console.error('Logout error:', logoutError)
     } finally {
       clearAuthToken()
+      setOpenDropdown(null)
       navigate('/login', { replace: true })
     }
   }
@@ -42,7 +99,8 @@ export default function Navbar() {
     e.preventDefault()
     if (searchQuery.trim()) {
       setSearchOpen(false)
-      navigate(`/services?q=${encodeURIComponent(searchQuery.trim())}`)
+      const searchPath = accountType === 'engineer' ? '/projects' : '/services'
+      navigate(`${searchPath}?q=${encodeURIComponent(searchQuery.trim())}`)
     }
   }
 
@@ -61,6 +119,23 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="emp-nav-menu" aria-label="Primary">
+            {accountType === 'engineer' ? (
+              <>
+                <NavLink to="/vendor/dashboard#related-projects" className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}>
+                  Related Projects
+                </NavLink>
+                <NavLink to="/projects" className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}>
+                  Open Projects
+                </NavLink>
+                <NavLink to="/vendor/proposals" className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}>
+                  My Proposals
+                </NavLink>
+                <NavLink to="/profile" className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}>
+                  My Profile
+                </NavLink>
+              </>
+            ) : (
+              <>
             {/* Find Engineers */}
             <div
               className="emp-nav-item-dropdown"
@@ -68,7 +143,7 @@ export default function Navbar() {
               onMouseLeave={() => setOpenDropdown(null)}
             >
               <NavLink
-                to="/services"
+                to="/find-engineers"
                 className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}
                 onClick={() => setOpenDropdown(null)}
               >
@@ -77,9 +152,9 @@ export default function Navbar() {
               </NavLink>
               {openDropdown === 'engineers' && (
                 <div className="emp-dropdown-menu">
-                  <Link to="/services" className="emp-dropdown-item" onClick={() => setOpenDropdown(null)}>
+                  <Link to="/find-engineers" className="emp-dropdown-item" onClick={() => setOpenDropdown(null)}>
                     <strong>All Engineering Disciplines</strong>
-                    <span>Browse 620 verified subdisciplines</span>
+                    <span>Search approved engineer profiles</span>
                   </Link>
                   <Link to="/services" className="emp-dropdown-item" onClick={() => setOpenDropdown(null)}>
                     <strong>Civil &amp; Structural</strong>
@@ -136,12 +211,6 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-
-            {/* Post a Project */}
-            <NavLink to="/post-project" className={({ isActive }) => `emp-nav-link ${isActive ? 'active' : ''}`}>
-              <span>Post a Project</span>
-            </NavLink>
-
             {/* Projects Dropdown */}
             <div
               className="emp-nav-item-dropdown"
@@ -260,6 +329,8 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+              </>
+            )}
           </nav>
 
           {/* Action CTAs & Search matching engineersmp.com */}
@@ -275,27 +346,116 @@ export default function Navbar() {
             </button>
 
             {authenticated ? (
-              <>
-                <Link to="/profile" className="emp-btn-header-login">
-                  Profile
-                </Link>
+              <div className="emp-account-menu-wrap">
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="emp-btn-header-login"
-                  style={{ color: 'var(--red)', borderColor: 'var(--red)' }}
+                  className="emp-account-trigger"
+                  aria-haspopup="menu"
+                  aria-expanded={openDropdown === 'account'}
+                  aria-controls="emp-account-menu"
+                  onClick={() => setOpenDropdown(openDropdown === 'account' ? null : 'account')}
                 >
-                  Sign Out
+                  <span className="emp-account-avatar" aria-hidden="true">
+                    <UserRound size={16} />
+                  </span>
+                  <span>My account</span>
+                  <ChevronDown size={15} aria-hidden="true" />
                 </button>
-              </>
+                {openDropdown === 'account' && (
+                  <div className="emp-account-dropdown" id="emp-account-menu" role="menu">
+                    {accountRole === 'vendor' && (
+                      <Link
+                        to="/vendor/dashboard"
+                        className="emp-account-dropdown-item"
+                        role="menuitem"
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <BriefcaseBusiness size={17} aria-hidden="true" />
+                        <span>{accountType === 'engineer' ? 'Engineer workspace' : 'Vendor workspace'}</span>
+                      </Link>
+                    )}
+                    {accountRole === 'contractor' && hasProjects && (
+                      <Link
+                        to="/dashboard"
+                        className="emp-account-dropdown-item"
+                        role="menuitem"
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <BriefcaseBusiness size={17} aria-hidden="true" />
+                        <span>My projects</span>
+                      </Link>
+                    )}
+                    {accountRole !== 'vendor' && accountRole !== 'contractor' && (
+                      <Link
+                        to="/projects"
+                        className="emp-account-dropdown-item"
+                        role="menuitem"
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <BriefcaseBusiness size={17} aria-hidden="true" />
+                        <span>Browse projects</span>
+                      </Link>
+                    )}
+                    {accountRole === 'vendor' && (
+                      <Link
+                        to="/vendor/proposals"
+                        className="emp-account-dropdown-item"
+                        role="menuitem"
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <BriefcaseBusiness size={17} aria-hidden="true" />
+                        <span>My proposals</span>
+                      </Link>
+                    )}
+                    <Link
+                      to="/profile"
+                      className="emp-account-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setOpenDropdown(null)}
+                    >
+                      <UserRound size={17} aria-hidden="true" />
+                      <span>Update profile</span>
+                    </Link>
+                    <Link
+                      to="/change-password"
+                      className="emp-account-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setOpenDropdown(null)}
+                    >
+                      <LockKeyhole size={17} aria-hidden="true" />
+                      <span>Change password</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="emp-account-dropdown-item is-danger"
+                      role="menuitem"
+                      onClick={handleLogout}
+                    >
+                      <LogOut size={17} aria-hidden="true" />
+                      <span>Log out</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link to="/login" className="emp-btn-header-login">
                 Log in
               </Link>
             )}
 
-            <Link to="/post-project" className="emp-btn-header-cta">
-              <span>Post a Project</span>
+            <Link
+              to={!authenticated || accountRole === 'contractor'
+                ? '/post-project'
+                : accountType === 'engineer'
+                  ? '/vendor/dashboard#related-projects'
+                  : accountRole === 'vendor' ? '/vendor/dashboard' : '/projects'}
+              className="emp-btn-header-cta"
+            >
+              <span>{!authenticated || accountRole === 'contractor'
+                ? 'Post a Project'
+                : accountType === 'engineer'
+                  ? 'Related Projects'
+                  : accountRole === 'vendor' ? 'Vendor Workspace' : 'Browse projects'}</span>
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -309,7 +469,7 @@ export default function Navbar() {
               background: '#ffffff',
               border: '2px solid var(--navy)',
               marginTop: '0.5rem',
-              boxShadow: '0 4px 20px rgba(11, 49, 97, 0.15)'
+              boxShadow: '0 4px 20px #0b3161'
             }}
           >
             <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '0.75rem' }}>
@@ -318,7 +478,9 @@ export default function Navbar() {
                 <input
                   type="text"
                   autoFocus
-                  placeholder="Search disciplines, standards (ASME, Eurocode), or software (ANSYS, Altium)..."
+                  placeholder={accountType === 'engineer'
+                    ? 'Search open engineering projects...'
+                    : 'Search disciplines, standards (ASME, Eurocode), or software (ANSYS, Altium)...'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="emp-input"

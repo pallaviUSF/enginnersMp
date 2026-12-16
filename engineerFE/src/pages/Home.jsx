@@ -10,6 +10,7 @@ import TrustAndProtection from '../components/TrustAndProtection'
 import BigProjects from '../components/BigProjects'
 import HowToHire from '../components/HowToHire'
 import CaseStudies from '../components/CaseStudies'
+import EngineeringSimulations from '../components/EngineeringSimulations'
 import InternsSection from '../components/InternsSection'
 import ForEngineers from '../components/ForEngineers'
 import Programmes from '../components/Programmes'
@@ -53,7 +54,10 @@ export default function Home() {
       {/* 11. Engineering Case Studies */}
       <CaseStudies />
 
-      {/* 12. Engineering Interns & Graduate Trainees Section */}
+      {/* 12. 3D CAD, FEA & Mold Tooling Simulations Video Showcase */}
+      <EngineeringSimulations />
+
+      {/* 13. Engineering Interns & Graduate Trainees Section */}
       <InternsSection />
 
       {/* 13. For Engineers - Join Platform */}

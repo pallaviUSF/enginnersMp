@@ -157,7 +157,7 @@ export default function FirmsPage() {
             </div>
 
             {/* Metrics Counters */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '2rem', borderTop: '1px solid rgba(255,255,255,0.2)', paddingTop: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '2rem', borderTop: '1px solid #ffffff', paddingTop: '2rem' }}>
               <div>
                 <div style={{ fontSize: '2.2rem', fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>340</div>
                 <div style={{ fontSize: '0.82rem', color: '#ffffff', opacity: 0.85, marginTop: '0.4rem' }}>Verified firms</div>
@@ -212,7 +212,7 @@ export default function FirmsPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: '1px solid #d9e2ec',
+                  border: '1px solid #0b3161',
                   background: '#ffffff',
                   padding: '1.75rem',
                   borderRadius: '6px'
@@ -244,7 +244,7 @@ export default function FirmsPage() {
                           {firm.name}
                         </Link>
                       </h3>
-                      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                      <div style={{ fontSize: '0.82rem', color: '#0b3161' }}>
                         {firm.type} · {firm.location}
                       </div>
                       <div style={{ marginTop: '0.35rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: 'var(--red)', fontSize: '0.74rem', fontWeight: 700 }}>
@@ -260,21 +260,21 @@ export default function FirmsPage() {
                   </p>
 
                   {/* Ledger Data Table matching engineersmp.com */}
-                  <div style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0', padding: '0.85rem 0', marginBottom: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div style={{ borderTop: '1px solid #ffffff', borderBottom: '1px solid #ffffff', padding: '0.85rem 0', marginBottom: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                      <span style={{ color: '#64748b' }}>Headcount</span>
+                      <span style={{ color: '#0b3161' }}>Headcount</span>
                       <strong style={{ color: 'var(--navy)' }}>{firm.headcount}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                      <span style={{ color: '#64748b' }}>Projects delivered</span>
+                      <span style={{ color: '#0b3161' }}>Projects delivered</span>
                       <strong style={{ color: 'var(--navy)' }}>{firm.projectsDelivered}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                      <span style={{ color: '#64748b' }}>Operating since</span>
+                      <span style={{ color: '#0b3161' }}>Operating since</span>
                       <strong style={{ color: 'var(--navy)' }}>{firm.operatingSince}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', gap: '1rem' }}>
-                      <span style={{ color: '#64748b', flexShrink: 0 }}>Disciplines</span>
+                      <span style={{ color: '#0b3161', flexShrink: 0 }}>Disciplines</span>
                       <strong style={{ color: 'var(--navy)', textAlign: 'right' }}>{firm.disciplines}</strong>
                     </div>
                   </div>
@@ -289,7 +289,7 @@ export default function FirmsPage() {
                       ))}
                     </div>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--navy)' }}>{firm.rating}</span>
-                    <span style={{ fontSize: '0.78rem', color: '#64748b' }}>({firm.reviews} reviews)</span>
+                    <span style={{ fontSize: '0.78rem', color: '#0b3161' }}>({firm.reviews} reviews)</span>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>

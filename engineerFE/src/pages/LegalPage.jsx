@@ -139,7 +139,7 @@ export default function LegalPage() {
             {/* Sticky Sidebar Navigation */}
             <div className="emp-detail-sidebar">
               <div className="emp-card" style={{ position: 'sticky', top: '90px' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '1rem', borderBottom: '1px solid #d9e2ec', paddingBottom: '0.75rem' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '1rem', borderBottom: '1px solid #0b3161', paddingBottom: '0.75rem' }}>
                   Legal Documents
                 </h3>
                 <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

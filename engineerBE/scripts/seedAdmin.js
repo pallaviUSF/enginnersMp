@@ -1,6 +1,6 @@
 require('dotenv').config({ path: require('node:path').resolve(__dirname, '..', '.env') });
 
-const { randomUUID } = require('node:crypto');
+const { randomBytes, randomUUID } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const User = require('../src/models/user/userModel');
@@ -11,7 +11,7 @@ async function seedAdmin() {
     const email = (process.env.ADMIN_EMAIL || 'admin@engineersmp.com').trim().toLowerCase();
     const fullName = process.env.ADMIN_NAME || 'Marketplace Administrator';
     const resetExistingPassword = process.argv.includes('--reset-password');
-    const password = 'Admin@123';
+    const password = process.env.ADMIN_INITIAL_PASSWORD || `Aa!${randomBytes(24).toString('hex')}`;
     const passwordHash = await bcrypt.hash(userService.hashPasswordInput(password), 12);
     const existingUser = await User.findOne({ email });
 

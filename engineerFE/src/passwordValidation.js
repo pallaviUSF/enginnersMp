@@ -1,8 +1,8 @@
-export function getPasswordChecks(password, fullName = '') {
+export function getPasswordChecks(password, fullName = '', minLength = 8) {
   const nameParts = fullName.trim().split(/\s+/).filter(part => part.length >= 2)
   const normalizedPassword = (password || '').toLocaleLowerCase()
   
-  const hasMinLength = password.length >= 8 && password.length <= 128
+  const hasMinLength = password.length >= minLength && password.length <= 85
   const hasCapital = /[A-Z]/.test(password)
   const hasLower = /[a-z]/.test(password)
   const hasNumber = /\d/.test(password)
@@ -10,7 +10,7 @@ export function getPasswordChecks(password, fullName = '') {
   const noName = !nameParts.some(part => normalizedPassword.includes(part.toLocaleLowerCase()))
 
   return {
-    'At least 8 characters': hasMinLength,
+    [`At least ${minLength} characters`]: hasMinLength,
     'At least 1 capital letter (A-Z)': hasCapital,
     'At least 1 small letter (a-z)': hasLower,
     'At least 1 numeric digit (0-9)': hasNumber,
@@ -19,8 +19,8 @@ export function getPasswordChecks(password, fullName = '') {
   }
 }
 
-export function isPasswordValid(password, fullName = '') {
-  const checks = getPasswordChecks(password, fullName)
+export function isPasswordValid(password, fullName = '', minLength = 8) {
+  const checks = getPasswordChecks(password, fullName, minLength)
   return Object.values(checks).every(Boolean)
 }
 

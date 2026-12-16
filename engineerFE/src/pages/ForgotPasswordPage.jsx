@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { ArrowRight, Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AUTH_API_URL } from '../auth'
+import { validateEmail } from '../utils/validation'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
@@ -13,15 +15,29 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    setEmailError('')
+
+    const err = validateEmail(email)
+    if (err) {
+      setEmailError(err)
+      return
+    }
+
     setSubmitting(true)
     try {
       const response = await fetch(`${AUTH_API_URL}/forgot-password`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.message || 'Unable to request a password reset.')
+      if (!response.ok) {
+        if (result.errors && Array.isArray(result.errors) && result.errors.length > 0) {
+          setEmailError(result.errors[0].message)
+          return
+        }
+        throw new Error(result.message || 'Unable to request a password reset.')
+      }
       setSuccessMessage(result.message)
       setSent(true)
     } catch (requestError) {
@@ -45,13 +61,24 @@ export default function ForgotPasswordPage() {
             <Link to="/login" className="btn-primary auth-submit-btn">Return to sign in</Link>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <label className="auth-field">
               <span>Email address</span>
               <span className="input-with-icon">
                 <Mail size={16} className="field-icon" />
-                <input className="form-input" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" />
+                <input
+                  className={`form-input ${emailError ? 'input-error' : ''}`}
+                  type="text"
+                  autoComplete="email"
+                  value={email}
+                  onChange={event => {
+                    setEmail(event.target.value)
+                    if (emailError) setEmailError('')
+                  }}
+                  placeholder="name@company.com"
+                />
               </span>
+              {emailError && <small className="field-error" style={{ color: 'var(--red)', fontSize: '0.78rem' }}>{emailError}</small>}
             </label>
             {error && <p className="auth-notice auth-notice-error" role="alert">{error}</p>}
             <button type="submit" className="btn-primary auth-submit-btn" disabled={submitting}>

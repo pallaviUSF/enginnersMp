@@ -86,7 +86,7 @@ export default function ForEngineersPage() {
             </h1>
             <p style={{
               fontSize: '1.1rem',
-              color: 'rgba(255, 255, 255, 0.88)',
+              color: '#ffffff',
               lineHeight: 1.6,
               marginBottom: '2rem',
             }}>

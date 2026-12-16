@@ -18,6 +18,10 @@ export default function ChangePasswordPage() {
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+    if (!currentPassword) {
+      setError('Current password is required.')
+      return
+    }
     if (!isPasswordValid(newPassword)) {
       setError('Please fulfill all password requirements below.')
       return
@@ -74,7 +78,7 @@ export default function ChangePasswordPage() {
             <Link to="/login" className="btn-primary auth-submit-btn">Go to sign in</Link>
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <PasswordField
               label="Current Password"
               value={currentPassword}
@@ -91,8 +95,8 @@ export default function ChangePasswordPage() {
 
             {/* Live Requirement Checklist */}
             <div style={{
-              background: '#f9fafb',
-              border: '1px solid #e5e7eb',
+              background: '#ffffff',
+              border: '1px solid #ffffff',
               borderRadius: '8px',
               padding: '0.85rem 1rem',
               fontSize: '0.82rem',
@@ -101,9 +105,9 @@ export default function ChangePasswordPage() {
               gap: '0.35rem',
               marginBottom: '0.5rem',
             }}>
-              <span style={{ fontWeight: 600, color: '#374151' }}>Password Requirements:</span>
+              <span style={{ fontWeight: 600, color: '#0b3161' }}>Password Requirements:</span>
               {Object.entries(checks).map(([label, passed]) => (
-                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: passed ? '#059669' : '#9ca3af' }}>
+                <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: passed ? '#0b3161' : '#0b3161' }}>
                   <span>{passed ? '✓' : '○'}</span>
                   <span>{label}</span>
                 </div>
@@ -144,9 +148,6 @@ function PasswordField({ label, value, onChange, autoComplete }) {
           className="form-input"
           type={show ? 'text' : 'password'}
           autoComplete={autoComplete}
-          minLength={8}
-          maxLength={128}
-          required
           style={{ paddingRight: '2.5rem' }}
           value={value}
           onChange={event => onChange(event.target.value)}
@@ -163,7 +164,7 @@ function PasswordField({ label, value, onChange, autoComplete }) {
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            color: '#6b7280',
+            color: '#0b3161',
             display: 'flex',
             alignItems: 'center',
             padding: '0.25rem',

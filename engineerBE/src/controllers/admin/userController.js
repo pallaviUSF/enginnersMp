@@ -13,4 +13,28 @@ async function listUsers(req, res, next) {
     }
 }
 
-module.exports = { listUsers };
+async function listPendingEngineerProfiles(req, res, next) {
+    try {
+        const engineerProfiles = await userService.listPendingEngineerProfiles();
+        return successResponse(res, {
+            message: 'Engineer profiles awaiting review retrieved successfully.',
+            data: { engineerProfiles },
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+async function reviewEngineerProfile(req, res, next) {
+    try {
+        const engineerProfile = await userService.reviewEngineerProfile(req.params.uid, req.body);
+        return successResponse(res, {
+            message: `Engineer profile ${engineerProfile.reviewStatus}.`,
+            data: { engineerProfile },
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { listUsers, listPendingEngineerProfiles, reviewEngineerProfile };

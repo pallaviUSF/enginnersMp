@@ -25,17 +25,17 @@ export default function ForEngineers() {
               xmlns="http://www.w3.org/2000/svg"
             >
               {/* Center lines */}
-              <line x1="70" y1="210" x2="350" y2="210" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
-              <line x1="210" y1="70" x2="210" y2="350" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
-              <line x1="380" y1="70" x2="380" y2="280" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
+              <line x1="70" y1="210" x2="350" y2="210" stroke="#c11232" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
+              <line x1="210" y1="70" x2="210" y2="350" stroke="#c11232" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
+              <line x1="380" y1="70" x2="380" y2="280" stroke="#c11232" strokeWidth="0.8" strokeDasharray="6 3 2 3" opacity="0.4" />
 
               {/* Large Gear (20T) */}
-              <circle cx="210" cy="210" r="110" stroke="#38bdf8" strokeWidth="1.5" opacity="0.75" />
-              <circle cx="210" cy="210" r="95" stroke="#38bdf8" strokeWidth="0.8" opacity="0.4" />
-              <circle cx="210" cy="210" r="42" stroke="#38bdf8" strokeWidth="1.2" opacity="0.7" />
-              <circle cx="210" cy="210" r="20" fill="#091c4d" stroke="#38bdf8" strokeWidth="1.5" />
+              <circle cx="210" cy="210" r="110" stroke="#c11232" strokeWidth="1.5" opacity="0.6" />
+              <circle cx="210" cy="210" r="95" stroke="#c11232" strokeWidth="0.8" opacity="0.4" />
+              <circle cx="210" cy="210" r="42" stroke="#c11232" strokeWidth="1.2" opacity="0.6" />
+              <circle cx="210" cy="210" r="20" fill="#0b3161" stroke="#c11232" strokeWidth="1.5" />
               {/* Keyway */}
-              <rect x="206" y="184" width="8" height="12" fill="#091c4d" stroke="#38bdf8" strokeWidth="1" />
+              <rect x="206" y="184" width="8" height="12" fill="#0b3161" stroke="#c11232" strokeWidth="1" />
 
               {/* Large Gear Teeth */}
               {Array.from({ length: 20 }).map((_, i) => {
@@ -44,28 +44,28 @@ export default function ForEngineers() {
                   <g key={`gt-${i}`} transform={`rotate(${angle} 210 210)`}>
                     <path
                       d="M204 95 L202 82 L218 82 L216 95"
-                      stroke="#38bdf8"
+                      stroke="#c11232"
                       strokeWidth="1.2"
                       fill="none"
-                      opacity="0.85"
+                      opacity="0.75"
                     />
                   </g>
                 )
               })}
 
               {/* Small Meshing Pinion Gear (10T) */}
-              <circle cx="380" cy="140" r="62" stroke="#38bdf8" strokeWidth="1.5" opacity="0.75" />
-              <circle cx="380" cy="140" r="22" fill="#091c4d" stroke="#38bdf8" strokeWidth="1.2" />
+              <circle cx="380" cy="140" r="62" stroke="#c11232" strokeWidth="1.5" opacity="0.6" />
+              <circle cx="380" cy="140" r="22" fill="#0b3161" stroke="#c11232" strokeWidth="1.2" />
               {Array.from({ length: 10 }).map((_, i) => {
                 const angle = (i * 360) / 10 + 18
                 return (
                   <g key={`st-${i}`} transform={`rotate(${angle} 380 140)`}>
                     <path
                       d="M375 74 L373 63 L387 63 L385 74"
-                      stroke="#38bdf8"
+                      stroke="#c11232"
                       strokeWidth="1.2"
                       fill="none"
-                      opacity="0.85"
+                      opacity="0.75"
                     />
                   </g>
                 )
@@ -75,7 +75,7 @@ export default function ForEngineers() {
               <line x1="100" y1="340" x2="320" y2="340" stroke="#c11232" strokeWidth="1" opacity="0.6" />
               <line x1="100" y1="335" x2="100" y2="345" stroke="#c11232" strokeWidth="1" opacity="0.6" />
               <line x1="320" y1="335" x2="320" y2="345" stroke="#c11232" strokeWidth="1" opacity="0.6" />
-              <text x="145" y="355" fill="#ff4d6d" fontSize="10" fontFamily="monospace" letterSpacing="1" opacity="0.85">
+              <text x="145" y="355" fill="#c11232" fontSize="10" fontFamily="monospace" letterSpacing="1" opacity="0.85">
                 20T · 10T · m = 1.4 · a = 210
               </text>
             </svg>

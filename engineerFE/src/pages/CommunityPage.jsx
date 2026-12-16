@@ -180,7 +180,7 @@ export default function CommunityPage() {
                     key={item.id}
                     className="emp-card"
                     style={{
-                      border: '1px solid #d9e2ec',
+                      border: '1px solid #0b3161',
                       background: '#ffffff',
                       padding: '1.5rem',
                       display: 'flex',
@@ -200,7 +200,7 @@ export default function CommunityPage() {
                           </span>
                         )}
                       </div>
-                      <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#0b3161' }}>
                         {item.time}
                       </span>
                     </div>
@@ -215,10 +215,10 @@ export default function CommunityPage() {
                       {item.preview}
                     </p>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem', marginTop: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #ffffff', paddingTop: '0.75rem', marginTop: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                       <div>
                         <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--navy)' }}>{item.author}</span>
-                        <span style={{ fontSize: '0.75rem', color: '#64748b', display: 'block' }}>{item.authorRole}</span>
+                        <span style={{ fontSize: '0.75rem', color: '#0b3161', display: 'block' }}>{item.authorRole}</span>
                       </div>
 
                       <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.8rem', color: 'var(--navy)' }}>
@@ -234,7 +234,7 @@ export default function CommunityPage() {
 
             {/* Sidebar */}
             <div className="emp-detail-sidebar">
-              <div className="emp-card" style={{ padding: '1.75rem', border: '1px solid #d9e2ec', background: '#ffffff', marginBottom: '1.5rem' }}>
+              <div className="emp-card" style={{ padding: '1.75rem', border: '1px solid #0b3161', background: '#ffffff', marginBottom: '1.5rem' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '0.75rem' }}>
                   Peer-to-Peer Review
                 </h3>
@@ -247,7 +247,7 @@ export default function CommunityPage() {
                 </Link>
               </div>
 
-              <div className="emp-card" style={{ padding: '1.75rem', border: '1px solid #d9e2ec', background: '#ffffff' }}>
+              <div className="emp-card" style={{ padding: '1.75rem', border: '1px solid #0b3161', background: '#ffffff' }}>
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--navy)', marginBottom: '1rem' }}>
                   Popular Engineering Standards
                 </h3>

@@ -81,27 +81,27 @@ export default function OurOffices() {
                 {/* Landmass outline - North America stylized simplified polygons */}
                 <path
                   d="M110,60 L240,40 L350,55 L420,80 L490,50 L530,120 L510,160 L540,190 L520,240 L500,270 L470,285 L440,330 L370,360 L320,380 L280,350 L250,330 L210,310 L170,270 L140,220 L150,170 L130,130 Z"
-                  fill="#e8edf2"
-                  stroke="#cbd5e1"
+                  fill="#ffffff"
+                  stroke="#0b3161"
                   strokeWidth="1.2"
                 />
                 {/* Canada / US border stylized curve */}
                 <path
                   d="M130,170 Q280,180 380,185 Q440,210 520,215"
-                  stroke="#94a3b8"
+                  stroke="#0b3161"
                   strokeWidth="1"
                   strokeDasharray="4 3"
                   opacity="0.6"
                 />
                 {/* Great Lakes */}
-                <ellipse cx="410" cy="210" rx="18" ry="12" fill="#ffffff" stroke="#cbd5e1" />
-                <ellipse cx="440" cy="220" rx="14" ry="9" fill="#ffffff" stroke="#cbd5e1" />
-                <ellipse cx="380" cy="205" rx="16" ry="10" fill="#ffffff" stroke="#cbd5e1" />
+                <ellipse cx="410" cy="210" rx="18" ry="12" fill="#ffffff" stroke="#0b3161" />
+                <ellipse cx="440" cy="220" rx="14" ry="9" fill="#ffffff" stroke="#0b3161" />
+                <ellipse cx="380" cy="205" rx="16" ry="10" fill="#ffffff" stroke="#0b3161" />
 
                 {/* State / Province subtle borders */}
                 <path
                   d="M200,175 L200,260 M280,180 L280,310 M340,185 L340,330 M420,220 L420,310"
-                  stroke="#cbd5e1"
+                  stroke="#0b3161"
                   strokeWidth="0.8"
                   opacity="0.7"
                 />
@@ -143,7 +143,7 @@ export default function OurOffices() {
                         cx={cx}
                         cy={cy}
                         r={isHq ? 7 : 5}
-                        fill={isHq ? '#0b2265' : '#c11232'}
+                        fill={isHq ? '#0b3161' : '#c11232'}
                         stroke="#ffffff"
                         strokeWidth="2"
                       />

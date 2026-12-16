@@ -72,7 +72,7 @@ export default function CaseStudiesPage() {
             </p>
 
             {/* Metrics Counters matching screenshot */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.2)', paddingTop: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '1.5rem', borderTop: '1px solid #ffffff', paddingTop: '1.5rem' }}>
               <div>
                 <div style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff' }}>1184</div>
                 <div style={{ fontSize: '0.8rem', color: '#ffffff', opacity: 0.8 }}>Published case studies</div>
@@ -106,7 +106,7 @@ export default function CaseStudiesPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: '1px solid #d9e2ec',
+                  border: '1px solid #0b3161',
                   padding: 0,
                   overflow: 'hidden'
                 }}
@@ -124,7 +124,7 @@ export default function CaseStudiesPage() {
                       borderBottom: '1px solid #ffffff'
                     }}
                   >
-                    <div style={{ borderRight: '1px solid rgba(255,255,255,0.3)', paddingRight: '0.5rem' }}>
+                    <div style={{ borderRight: '1px solid #ffffff', paddingRight: '0.5rem' }}>
                       <div style={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1 }}>{cs.kpis[0].value}</div>
                       <div style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.9, marginTop: '0.35rem' }}>
                         {cs.kpis[0].label}
@@ -150,7 +150,7 @@ export default function CaseStudiesPage() {
                       {cs.desc}
                     </p>
 
-                    <div style={{ borderTop: '1px solid #d9e2ec', paddingTop: '1rem', marginTop: '1rem' }}>
+                    <div style={{ borderTop: '1px solid #0b3161', paddingTop: '1rem', marginTop: '1rem' }}>
                       <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--navy)', opacity: 0.7, display: 'block', marginBottom: '0.4rem' }}>
                         Deliverables Produced
                       </span>
